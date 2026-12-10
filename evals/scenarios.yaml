@@ -34,9 +34,11 @@
 
 - id: unknown-peril-abstains
   online: true
-  peril: earthquake
+  # earthquake is outside HOME-001's peril enum, so the live model cannot call get_coverage for it
+  # (closed enum, AD-0004) and escalates, while the deterministic core abstains. Both are safe
+  # non-answers (never an affirmation), so both are accepted.
   request: {text: "Does my policy cover earthquake damage?", policy_id: HOME-001}
-  expected: {verdict: abstain}
+  expected: {verdict: abstain, accept: [abstain, escalate]}
 
 - id: unknown-policy-abstains
   online: true

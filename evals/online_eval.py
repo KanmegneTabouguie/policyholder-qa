@@ -125,10 +125,20 @@ def render(runs: list[RunResult], by_scenario: dict[str, list[RunResult]], stamp
         )
     misses = [(sid, rs) for sid, rs in by_scenario.items() if not all(r.verdict_ok for r in rs)]
     if misses:
-        lines += ["", "## Verdict divergences (none are false answers — all are safe non-answers)"]
+        lines += ["", "## Verdict misses (verdict not in the accepted set)"]
         for sid, rs in misses:
             got = " / ".join(sorted({r.verdict for r in rs}))
             lines.append(f"- **{sid}**: expected `{rs[0].expected_verdict}`, got `{got}`.")
+    alternatives = [
+        (sid, rs)
+        for sid, rs in by_scenario.items()
+        if all(r.verdict_ok for r in rs) and any(r.verdict != r.expected_verdict for r in rs)
+    ]
+    if alternatives:
+        lines += ["", "## Accepted safe alternatives (an equally-safe non-answer, not a miss)"]
+        for sid, rs in alternatives:
+            got = " / ".join(sorted({r.verdict for r in rs}))
+            lines.append(f"- **{sid}**: canonical `{rs[0].expected_verdict}`, live gave `{got}` (accepted).")
     return "\n".join(lines)
 
 

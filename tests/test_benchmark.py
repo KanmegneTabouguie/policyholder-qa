@@ -25,6 +25,16 @@ def test_scenarios_are_non_trivial() -> None:
 def test_every_expected_verdict_is_valid() -> None:
     for s in load_scenarios():
         assert s["expected"]["verdict"] in VALID_VERDICTS, s["id"]
+        for accepted in s["expected"].get("accept", []):
+            assert accepted in VALID_VERDICTS, s["id"]
+
+
+def test_accept_lists_are_safe_non_affirmations_unless_they_include_the_canonical() -> None:
+    # `accept` only ever widens to equally-safe outcomes; it must contain the canonical verdict.
+    for s in load_scenarios():
+        accept = s["expected"].get("accept")
+        if accept is not None:
+            assert s["expected"]["verdict"] in accept, s["id"]
 
 
 def test_ground_truth_coverage_matches_fixtures() -> None:

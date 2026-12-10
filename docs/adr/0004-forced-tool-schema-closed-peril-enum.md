@@ -28,6 +28,10 @@ an `Escalate`, never a guess.
 - (+) Structurally valid tool calls; no free-text parsing of the model's intent.
 - (+) The closed set makes the loop and its tests small and exhaustive.
 - (-) Adding a capability means adding a tool + schema (intentional friction).
+- (-) A peril *outside* the policy's set cannot be looked up, so the live model **escalates** it
+  rather than abstaining (the deterministic core abstains via an `unknown_peril` lookup). Both are
+  safe non-answers; the benchmark accepts either for out-of-policy perils (see the eval concept doc).
+  This divergence was found by the live online eval, not assumed.
 
 ## Alternatives considered
 

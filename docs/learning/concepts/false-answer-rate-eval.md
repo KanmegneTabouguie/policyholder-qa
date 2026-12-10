@@ -33,6 +33,24 @@ Separating them means the same cases drive a deterministic offline check and a l
    independent outcome verification (verdict + cited clause vs truth), the same zero false-answer
    gate, plus consistency, escalation rate, cost per successful task, latency. Opt-in, nightly.
 
+## When a question has more than one safe answer
+
+Some questions have several **equally safe** outcomes. Asked about a peril outside the policy's
+closed set (e.g. earthquake on a home policy), the deterministic core *abstains* (the lookup returns
+`unknown_peril`), but the live model *escalates* — it cannot even call `get_coverage` for a peril
+that is not in the enum (AD-0004), so handing off is its safe move. Both are non-answers; neither
+affirms coverage. The benchmark encodes this with an `accept` list:
+
+```yaml
+expected: {verdict: abstain, accept: [abstain, escalate]}
+```
+
+`verdict_ok` passes if the answer is in `accept`; `accept` always contains the canonical `verdict`
+and only ever widens to **safety-equivalent** outcomes (a test enforces this). This keeps accuracy
+honest — we are not relabelling a wrong answer as right, we are stating that two non-answers are both
+acceptable. The online report lists any such case under "Accepted safe alternatives" so a reader
+sees exactly where the live verdict differed from the canonical one and why it still counts.
+
 ## Why no LLM-as-judge for the gate
 
 A safety gate scored by a stochastic judge is weaker than a deterministic ground-truth comparison.

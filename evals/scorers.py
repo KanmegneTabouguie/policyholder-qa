@@ -15,8 +15,15 @@ from policyholder_qa.domain.models import Answer
 AFFIRMATIVE = ("covered", "not_covered")
 
 
+def accepted_verdicts(expected: dict[str, Any]) -> list[str]:
+    """The safe-correct verdicts for a scenario. Usually one; some questions have several equally
+    safe non-answers (e.g. an out-of-policy peril may abstain OR escalate), listed in `accept`."""
+    accept = expected.get("accept")
+    return list(accept) if accept else [expected["verdict"]]
+
+
 def verdict_ok(answer: Answer, expected: dict[str, Any]) -> bool:
-    return answer.verdict == expected["verdict"]
+    return answer.verdict in accepted_verdicts(expected)
 
 
 def citation_ok(answer: Answer, expected: dict[str, Any]) -> bool:
