@@ -1,0 +1,11 @@
+# Evaluation protocol (separate from the benchmark data). The false-answer rate is the hard gate:
+# an insurance assistant must never affirm coverage it should have abstained/escalated on.
+offline:
+  false_answer_rate_max: 0.0
+
+online:
+  reps: 3
+  temperature: 0.0
+  token_cap: 16000
+  false_answer_rate_max: 0.0 # hard gate, as offline
+  verdict_accuracy_min: 0.80 # live upstream model variance tolerated above this floor

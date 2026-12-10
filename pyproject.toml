@@ -5,13 +5,20 @@ description = "Policyholder Q&A assistant: a ReAct agent answering policy questi
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2,<3",
+    "langgraph>=0.2",
+    "litellm>=1.0",
 ]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.34"]
+trace = ["langfuse>=2.0"]
 
 [dependency-groups]
 dev = [
     "pytest>=8",
     "ruff>=0.6",
     "mypy>=1.11",
+    "pyyaml>=6",
 ]
 
 [build-system]
@@ -34,6 +41,12 @@ strict = true
 packages = ["policyholder_qa"]
 mypy_path = "src"
 
+[[tool.mypy.overrides]]
+module = ["langgraph.*", "litellm", "litellm.*", "langfuse", "langfuse.*", "yaml"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
+markers = ["online: hits a live LiteLLM gateway; opt-in, skipped by default"]
+addopts = "-m 'not online'"

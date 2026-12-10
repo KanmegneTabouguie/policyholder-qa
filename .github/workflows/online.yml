@@ -1,0 +1,30 @@
+name: Online (nightly)
+
+# Opt-in live suite: runs the REAL agent through a LiteLLM gateway against the benchmark to catch
+# model/prompt drift. Runs nightly and on demand, never on push/PR, so it never blocks development.
+# A reachable LiteLLM gateway is not available on cloud runners, so the live test skips there unless
+# LITELLM_BASE_URL + LITELLM_API_KEY are provided as secrets; it is primarily run locally.
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC daily
+  workflow_dispatch: {}
+
+jobs:
+  online:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - run: uv sync --locked
+
+      - name: Run online suite (real agent via LiteLLM)
+        env:
+          LITELLM_BASE_URL: ${{ secrets.LITELLM_BASE_URL }}
+          LITELLM_API_KEY: ${{ secrets.LITELLM_API_KEY }}
+          LITELLM_MODEL_TIER: ${{ vars.LITELLM_MODEL_TIER }}
+        run: uv run pytest -m online -v
