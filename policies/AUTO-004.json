@@ -1,0 +1,12 @@
+{
+  "policy_id": "AUTO-004",
+  "product": "auto",
+  "currency": "EUR",
+  "status": "cancelled",
+  "payment_status": "paid",
+  "deductible": 400,
+  "renewal_date": "2026-05-01",
+  "perils": {
+    "collision": {"verdict": "covered", "clause": "AU-2.1", "limit": 30000}
+  }
+}

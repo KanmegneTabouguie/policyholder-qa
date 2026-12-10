@@ -1,0 +1,13 @@
+{
+  "policy_id": "HOME-003",
+  "product": "home",
+  "currency": "EUR",
+  "status": "active",
+  "payment_status": "overdue",
+  "deductible": 200,
+  "renewal_date": "2027-01-10",
+  "perils": {
+    "fire": {"verdict": "covered", "clause": "CG-4.1", "limit": 250000},
+    "flood": {"verdict": "not_covered", "clause": "CG-7.3"}
+  }
+}

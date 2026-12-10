@@ -1,0 +1,19 @@
+{
+  "policy_id": "HOME-001",
+  "product": "home",
+  "currency": "EUR",
+  "status": "active",
+  "payment_status": "paid",
+  "deductible": 150,
+  "renewal_date": "2027-03-01",
+  "perils": {
+    "fire": {"verdict": "covered", "clause": "CG-4.1", "limit": 300000},
+    "theft": {"verdict": "covered", "clause": "CG-6.1", "limit": 50000, "sub_limit": 2000},
+    "water_damage": {
+      "verdict": "conditional",
+      "clause": "CG-5.2",
+      "exclusion": "not covered if the home was left vacant more than 30 consecutive days"
+    },
+    "flood": {"verdict": "not_covered", "clause": "CG-7.3"}
+  }
+}

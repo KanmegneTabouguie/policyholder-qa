@@ -1,0 +1,20 @@
+{
+  "policy_id": "AUTO-002",
+  "product": "auto",
+  "currency": "EUR",
+  "status": "active",
+  "payment_status": "paid",
+  "deductible": 300,
+  "renewal_date": "2027-06-15",
+  "perils": {
+    "collision": {"verdict": "covered", "clause": "AU-3.1", "limit": 30000, "deductible": 400},
+    "theft": {"verdict": "covered", "clause": "AU-4.2", "limit": 25000},
+    "windscreen": {"verdict": "covered", "clause": "AU-5.1", "limit": 800},
+    "tyre_wear": {"verdict": "not_covered", "clause": "AU-9.4"},
+    "track_day": {
+      "verdict": "conditional",
+      "clause": "AU-11.2",
+      "exclusion": "not covered unless a circuit endorsement is attached"
+    }
+  }
+}
