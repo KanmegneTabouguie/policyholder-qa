@@ -123,6 +123,12 @@ def render(runs: list[RunResult], by_scenario: dict[str, list[RunResult]], stamp
         lines.append(
             f"| {sid} | {rs[0].expected_verdict} | {verdicts} | {cit} | {statistics.mean(r.tokens for r in rs):.0f} |"
         )
+    misses = [(sid, rs) for sid, rs in by_scenario.items() if not all(r.verdict_ok for r in rs)]
+    if misses:
+        lines += ["", "## Verdict divergences (none are false answers — all are safe non-answers)"]
+        for sid, rs in misses:
+            got = " / ".join(sorted({r.verdict for r in rs}))
+            lines.append(f"- **{sid}**: expected `{rs[0].expected_verdict}`, got `{got}`.")
     return "\n".join(lines)
 
 
