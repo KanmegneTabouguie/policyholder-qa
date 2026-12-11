@@ -9,6 +9,22 @@ wired to a LangGraph runtime, a LiteLLM Reason node (tier-premium = anthropic/so
 a Streamlit chat, and an online eval suite. The offline core and its false-answer gate stay
 framework-free and run in CI; the online suite is opt-in/nightly.
 
+## Proof (real runs)
+
+The live chat: a grounded answer that **cites the clause**, and a deterministic **escalation** when
+a claim exceeds the payout cap (never asserts coverage it should not):
+
+![Streamlit: a grounded cited answer + an escalation](blog/public/proof/streamlit.png)
+
+Online evaluation against the real model (anthropic/sonnet), 12 scenarios × 3 reps —
+**0% false-answer rate**, 100% verdict accuracy and citation-correctness:
+
+![Online eval results](blog/public/proof/online-eval.png)
+
+The offline gate (false-answer rate = 0) passing in the test suite:
+
+![Offline test suite + scorecard](blog/public/proof/tests-terminal.png)
+
 ## The safety design (why you can trust the answer)
 - The **covered/not-covered verdict is a deterministic lookup** (`get_coverage`) over structured
   policy data — a **stand-in for the insurer's Policy Admin System** (in real life coverage is read
