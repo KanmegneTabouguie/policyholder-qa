@@ -57,6 +57,33 @@ A safety gate scored by a stochastic judge is weaker than a deterministic ground
 Verdict + clause are exact, so the gate is non-circular. (An LLM judge could still rate the *tone* of
 the human-facing text, separately from the gate.)
 
+## Evaluation methods coverage (what applies, what we skipped, what is deferred)
+
+The wider catalogue of evaluation methods, mapped to this project. What decides which ones matter:
+this agent is **deterministically grounded** (the verdict comes from code, not the model) and has
+**no retrieval**. So outcome verification and the false-answer gate carry the risk, while faithfulness
+or judge-based scoring are either not applicable or deliberately avoided.
+
+| Method | Status here | Where / why |
+|--------|-------------|-------------|
+| Deterministic evals | **Applied** | `tests/test_eval.py` (scripted model through the real guard + deterministic `PolicyPort`) |
+| Golden datasets | **Applied** | `evals/scenarios.yaml` + the offline golden cases |
+| Benchmarking | **Applied** | declarative benchmark + `evals/online_eval.py` (verdict accuracy, citation, consistency, cost/task, latency) |
+| Regression testing | **Applied** | offline hard gate in CI on every change; `tests/test_graph.py` (LangGraph == plain loop) is also a regression guard |
+| Continuous evaluation | **Partial** | offline per commit + nightly online (`online.yml`). Scoring live production traffic is future |
+| Human eval | **Partial (HITL)** | the agent **escalates/abstains to a human** at runtime; no formal human rating study of outputs yet |
+| LLM-as-judge | **Skipped (by choice)** | a stochastic judge is weaker than a deterministic verdict + clause check for a safety gate (non-circular); see below |
+| Model-based evals | **Skipped** | same family as LLM-as-judge; not used for gates |
+| RAGAS / faithfulness | **Not applicable** | measures a RAG pipeline's context fidelity; there is no retrieval here. Belongs to the RAG project (#10) |
+| DeepEval | **Not adopted** | we use a lightweight in-repo harness; Promptfoo is the roadmap's stack option |
+
+### Deferred (honest, could add later)
+- **LLM-as-judge, non-blocking**, for *subjective* quality only (tone / clarity of the human-facing
+  explanation), alongside the deterministic gate, never replacing it.
+- **Continuous production eval**: score a sample of real traffic via Langfuse.
+- **RAGAS / faithfulness**: at project #10, once retrieval exists.
+- **DeepEval or Promptfoo**: if we want to standardize the harness.
+
 ## Where to look
 `evals/`, `tests/test_eval.py`, `tests/test_benchmark.py`, `tests/test_online.py`. Decision: AD-0008.
 See also #2 `docs/learning/concepts/agent-evaluation-design.md`.
