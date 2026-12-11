@@ -4,13 +4,16 @@ Reproduce: uv run --with diagrams python docs/architecture_diagram.py
 Needs the graphviz 'dot' binary (brew install graphviz).
 """
 
+import os
+
 from diagrams import Cluster, Diagram, Edge
+from diagrams.custom import Custom
 from diagrams.generic.storage import Storage
 from diagrams.onprem.client import Users
 from diagrams.onprem.inmemory import Redis
-from diagrams.onprem.monitoring import Grafana
-from diagrams.onprem.network import Nginx
 from diagrams.programming.language import Python
+
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 graph_attr = {
     "bgcolor": "white",
@@ -34,9 +37,9 @@ with Diagram(
     edge_attr=edge_attr,
 ):
     host = Users("Policyholder\nStreamlit chat")
-    gateway = Nginx("LiteLLM gateway\nClaude tiers (EU)")
+    gateway = Custom("LiteLLM gateway\nClaude tiers (EU)", os.path.join(ASSETS, "litellm.png"))
     memory = Redis("Session memory")
-    trace = Grafana("Langfuse\ntracing")
+    trace = Custom("Langfuse\ntracing", os.path.join(ASSETS, "langfuse.png"))
 
     with Cluster("policyholder-qa (ReAct agent, LangGraph)"):
         agent = Python("Reason + guard\n(deterministic rails)")
