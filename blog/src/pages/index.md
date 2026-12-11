@@ -67,6 +67,24 @@ hors-police, l'abstention et l'escalade sont toutes deux acceptables, et de docu
 > La vraie valeur d'une évaluation en ligne : un choix de conception avait un effet comportemental
 > réel que seule l'exécution a révélé.
 
+## Sûreté, garde-fous et supervision
+
+Trois niveaux, en code et non en promesses de prompt :
+
+- **Sûreté par construction.** Le verdict vient d'une recherche déterministe, jamais du modèle ; une
+  affirmation sans clause est refusée. Même une injection réussie dans la question ne peut pas
+  renverser le verdict.
+- **Garde-fous en code.** Au-delà du grounding, deux contrôles bloquent une réponse affirmative à
+  risque : la police doit être **en vigueur** (active et prime payée), et le montant réclamé ne doit
+  pas dépasser le **plafond**. Les périls forment un ensemble fermé (le modèle ne peut pas en
+  inventer) et toute sortie ambiguë **échoue en fermé** vers l'escalade ; budget et nombre d'étapes
+  bornés, température 0.
+- **Supervision humaine.** L'agent est **biaisé vers la non-réponse** : il **s'abstient** quand il ne
+  peut rien fonder, et **escalade vers un humain** quand c'est interprétatif, conditionnel,
+  hors-vigueur ou au-dessus du plafond. Le résultat est une **explication citée, pas une décision de
+  couverture**, et la propriété « ne jamais affirmer à tort » est **mesurée et gardée à zéro** à
+  chaque build.
+
 ## Comment c'est construit
 
 - une boucle **ReAct** (raisonner → agir → observer) explicite, avec **LangGraph** en orchestration,

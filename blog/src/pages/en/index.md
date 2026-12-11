@@ -67,6 +67,22 @@ are both acceptable, and to document why.
 > The real value of an online evaluation: a design choice had a real behavioural effect that only
 > running it surfaced.
 
+## Safety, guardrails and oversight
+
+Three layers, in code rather than in prompt promises:
+
+- **Safety by construction.** The verdict comes from a deterministic lookup, never from the model; an
+  assertion without a clause is rejected. Even a successful injection in the question cannot flip the
+  verdict.
+- **Guardrails in code.** Beyond grounding, two checks block a risky affirmative answer: the policy
+  must be **in force** (active and premium paid), and the claimed amount must not exceed the **cap**.
+  Perils are a closed set (the model cannot invent one) and any ambiguous output **fails closed** to
+  escalation; budget and step count bounded, temperature 0.
+- **Human oversight.** The agent is **biased toward not answering**: it **abstains** when it cannot
+  ground anything, and **escalates to a human** when the case is interpretive, conditional, out of
+  force, or over the cap. The result is a **cited explanation, not a coverage decision**, and the
+  property "never assert wrongly" is **measured and held at zero** on every build.
+
 ## How it is built
 
 - an explicit **ReAct** loop (reason → act → observe), with **LangGraph** for orchestration, but
