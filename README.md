@@ -9,6 +9,15 @@ wired to a LangGraph runtime, a LiteLLM Reason node (tier-premium = anthropic/so
 a Streamlit chat, and an online eval suite. The offline core and its false-answer gate stay
 framework-free and run in CI; the online suite is opt-in/nightly.
 
+## System design
+
+![policyholder-qa system design](docs/architecture.png)
+
+**Hexagonal**: the domain (grounding + guard) and the ReAct loop are pure and depend only on
+**ports** (`LlmPort`, `PolicyPort`, `TracePort`); LangGraph, LiteLLM, the fixture `PolicyPort`, Redis
+and Langfuse are **adapters**. Full view: [docs/architecture.md](docs/architecture.md). Regenerate the
+diagram: `uv run --with diagrams python docs/architecture_diagram.py` (needs graphviz `dot`).
+
 ## Proof (real runs)
 
 The live chat: a grounded answer that **cites the clause**, and a deterministic **escalation** when
