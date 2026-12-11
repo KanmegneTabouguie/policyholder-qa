@@ -1,4 +1,4 @@
-# Architecture — Policyholder Q&A assistant (#3)
+# Architecture: Policyholder Q&A assistant (#3)
 
 - **BMAD role:** Architect (HLD + key decisions)
 - **Project:** #3 · single-agent · Policy Admin · builds on #2
@@ -26,27 +26,27 @@ flowchart LR
 | Peril feeding the lookup is model-derived | **validate it against the policy's closed peril set**; unknown/ambiguous → abstain |
 | Coverage interpretation is human territory | **interpretive → always escalate** (advisory draft), never asserted |
 | Conditional coverage depends on a missing fact | **never assert covered** → ask the fact or escalate, citing the exclusion |
-| Reliability on interpretive reasoning | **self-consistency** (N samples) — interpretive only (cost) |
+| Reliability on interpretive reasoning | **self-consistency** (N samples); interpretive only (cost) |
 | Memory must not become a truth source | memory = conversational context; **re-ground every coverage claim** |
 | Untrusted policy text | observations boundary (reuse #2): policy text is data, never instructions |
 | Observable + evaluable | Langfuse trace/request; offline-deterministic eval gate + online |
 
 ## 3. Style: hexagonal (ports & adapters)
 Core (domain + application) knows nothing about LangGraph/LiteLLM/Redis/Streamlit.
-- **domain/** — `PolicyQuestion`, `Answer` (verdict/citations/escalated), `CoverageVerdict`, policy
+- **domain/**: `PolicyQuestion`, `Answer` (verdict/citations/escalated), `CoverageVerdict`, policy
   value objects, and the **grounding + abstention rules** (no verdict without a citation; unknown
   peril → abstain; interpretive/conditional → escalate). Pure.
-- **application/** — ports (`LlmPort`, `PolicyPort`, `MemoryPort`, `TracePort`, `ClockPort`) + the
+- **application/**: ports (`LlmPort`, `PolicyPort`, `MemoryPort`, `TracePort`, `ClockPort`) + the
   `AnswerQuestion` use-case (router + factual path + interpretive path + escalation) + a
   self-consistency aggregator (pure: given N sampled verdicts, compute agreement).
-- **infrastructure/** — LangGraph graph, LiteLLM adapter (explanation temp 0 / self-consistency
+- **infrastructure/**: LangGraph graph, LiteLLM adapter (explanation temp 0 / self-consistency
   temp > 0), policy-fixtures adapter, Redis memory, Langfuse tracer.
 
 ## 4. The ReAct loop
 
 A single **reason → act → observe** loop drives the agent; the policy tools (incl. `get_coverage`)
 are tools the **model chooses**, not a hard-wired pipeline. Safety is enforced by **code rails around
-the loop**, not by removing the agent's freedom — so it is genuine ReAct **and** safe.
+the loop**, not by removing the agent's freedom; so it is genuine ReAct **and** safe.
 
 ```mermaid
 stateDiagram-v2
@@ -72,22 +72,22 @@ stateDiagram-v2
 | **Guard** (code rail) | accept a `covered`/`not_covered` answer **only if** a `get_coverage` result for a validated peril is in the trajectory, **with its clause**; `conditional` and interpretive always → Escalate. Two extra deterministic gates on an *affirmative* answer: policy must be **in force** (active + paid), and a claimed amount must not exceed the **binding cap** (`sub_limit` else `limit`) → else Escalate | domain |
 | **Escalate** | build an **advisory draft** via self-consistency (N samples, temp > 0) + **agreement metadata** (not a gate); emit `QuestionEscalatedToHuman` | `LlmPort` + aggregator |
 
-**Rails (code, not the model):** a verdict must be **backed by a `get_coverage` result** — the model
+**Rails (code, not the model):** a verdict must be **backed by a `get_coverage` result**; the model
 cannot assert coverage it did not look up; peril validated or abstain; `conditional`/interpretive →
 escalate; a **BudgetGuard** (token cap, as in #2) + max-steps bound the loop. **Memory** is read at
-entry (resolve a follow-up's `policy_id`) and written at exit — conversational context only; **every
+entry (resolve a follow-up's `policy_id`) and written at exit; conversational context only; **every
 coverage claim is re-grounded via `get_coverage`, never from memory**.
 
 ## 5. Data contracts
 - **PolicyQuestion**: `text`, `policy_id`, `session_id?`, `claim_amount?` (optional structured
-  amount the holder is claiming for — checked against the binding cap by the guard).
+  amount the holder is claiming for, checked against the binding cap by the guard).
 - **Policy** (fixtures = PAS stand-in): `status` (active/lapsed/cancelled), `payment_status`
-  (paid/overdue), `deductible`, `renewal_date`, `product`, and `perils` (closed set) — each peril
+  (paid/overdue), `deductible`, `renewal_date`, `product`, and `perils` (closed set), each peril
   carrying coverage verdict + clause ref + exclusion + payout structure (`limit`, `sub_limit`,
   per-peril `deductible`). `in_force` = active **and** paid.
 - **CoverageVerdict** (from `get_coverage`): `covered | not_covered | conditional`, `clause`,
   optional `missing_fact`, plus `limit / sub_limit / deductible` and a `binding_cap` = `sub_limit`
-  else `limit`. *Scope note: this is a medium-realism stand-in — status/payment + per-peril caps are
+  else `limit`. *Scope note: this is a medium-realism stand-in: status/payment + per-peril caps are
   modelled (they drive real escalation paths), but endorsements, versioning, premium ledgers and
   high volume are out of scope (real PAS integration / document RAG = Project #10).*
 - **Answer**: per PRD §5 (verdict incl. `abstain`/`escalate`, citations, agreement, escalated, reason).
@@ -96,7 +96,7 @@ coverage claim is re-grounded via `get_coverage`, never from memory**.
 
 | # | Decision | Why |
 |---|----------|-----|
-| AD1 | **LangGraph** orchestration | justified by a **genuine cyclic ReAct loop** + conversational state/memory + self-consistency fan-out — a real need (unlike #2's simple loop) |
+| AD1 | **LangGraph** orchestration | justified by a **genuine cyclic ReAct loop** + conversational state/memory + self-consistency fan-out, a real need (unlike #2's simple loop) |
 | AD2 | **Deterministic coverage verdict; LLM explains** | makes "no hallucinated coverage" structural (the #2 lesson) |
 | AD3 | **Interpretive coverage → always escalate** | interpretation is human territory (alert-not-decision, the #1 lesson) |
 | AD4 | **Validate the extracted peril against the policy's closed set** | the determinism is only as good as its input; unknown → abstain |
@@ -125,7 +125,7 @@ untrusted-content boundary. Formal note in the threat model.
 
 ## 9. Testability & evaluation
 - **Offline (deterministic, CI gate):** routing-to-lookup, peril validation, abstention, conditional
-  → escalate, citation checks, memory-not-a-source — via policy fixtures + a scripted `LlmPort`.
+  → escalate, citation checks, memory-not-a-source; via policy fixtures + a scripted `LlmPort`.
 - **Online (local/opt-in):** interpretive drafting quality + self-consistency agreement with the
   real model; false-answer rate measured on the model paths.
 - Pure units: grounding/abstention rules, the self-consistency aggregator.

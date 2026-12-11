@@ -1,4 +1,4 @@
-# AD-0006 — LiteLLM gateway; default tier-premium = anthropic/sonnet
+# AD-0006: LiteLLM gateway; default tier-premium = anthropic/sonnet
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0010 (temperature 0)
@@ -17,7 +17,7 @@ tier-premium (anthropic/sonnet)**.
 ## Why
 
 - One gateway seam: provider, key and base URL are environment config, not code.
-- The default is tier-premium for two reasons, stated honestly: (1) an **operational constraint** —
+- The default is tier-premium for two reasons, stated honestly: (1) an **operational constraint**,
   available Anthropic credit to consume; (2) it is the stronger model on this reasoning/escalation
   task. The tier is an alias, so moving to tier-standard is a config change, measured by the eval.
 - Model choice is reported in `evals/RESULTS.md` so a run is attributable to the model used.

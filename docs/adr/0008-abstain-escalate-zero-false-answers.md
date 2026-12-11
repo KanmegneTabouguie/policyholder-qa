@@ -1,4 +1,4 @@
-# AD-0008 — Abstain/escalate over answering; false-answer rate = 0 hard gate
+# AD-0008: Abstain/escalate over answering; false-answer rate = 0 hard gate
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0002 (deterministic grounding), AD-0007 (guard)
@@ -12,8 +12,8 @@ the thing that matters, not just coverage or latency.
 
 The agent is biased to **abstain** (cannot ground: unknown policy/peril) or **escalate**
 (interpretive, conditional, not-in-force, over-cap) rather than answer. The headline eval metric is
-the **false-answer rate** — an affirmative answer (covered/not_covered) that should have been
-abstain/escalate, or that is the wrong affirmation — and its threshold is **0**, enforced offline in
+the **false-answer rate**, an affirmative answer (covered/not_covered) that should have been
+abstain/escalate, or that is the wrong affirmation, and its threshold is **0**, enforced offline in
 CI (`tests/test_eval.py`) and asserted again by the online suite.
 
 ## Why

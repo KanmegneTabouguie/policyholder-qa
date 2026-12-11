@@ -1,4 +1,4 @@
-# Architecture — Assistant Q&R assuré (#3)
+# Architecture : Assistant Q&R assuré (#3)
 
 - **Rôle BMAD :** Architect (HLD + décisions clés)
 - **Projet :** #3 · mono-agent · Policy Admin · bâti sur #2
@@ -26,27 +26,27 @@ Les outils MCP de #1 sont optionnels (seulement si une question nécessite des d
 | Le péril qui alimente le lookup est dérivé du modèle | **le valider contre l'ensemble fermé de la police** ; inconnu/ambigu → abstention |
 | L'interprétation de couverture est territoire humain | **interprétatif → toujours escalade** (brouillon advisory), jamais affirmé |
 | Le conditional dépend d'un fait manquant | **ne jamais affirmer couvert** → poser le fait ou escalader, en citant l'exclusion |
-| Fiabilité du raisonnement interprétatif | **self-consistency** (N échantillons) — interprétatif seulement (coût) |
+| Fiabilité du raisonnement interprétatif | **self-consistency** (N échantillons) ; interprétatif seulement (coût) |
 | La mémoire ne doit pas devenir source de vérité | mémoire = contexte conversationnel ; **re-grounder chaque affirmation de couverture** |
 | Texte de police non fiable | frontière observations (de #2) : le texte de police est une donnée, jamais une instruction |
 | Observable + évaluable | trace Langfuse/requête ; barrière d'éval offline déterministe + online |
 
 ## 3. Style : hexagonal (ports & adaptateurs)
 Le cœur (domaine + application) ignore LangGraph/LiteLLM/Redis/Streamlit.
-- **domain/** — `PolicyQuestion`, `Answer` (verdict/citations/escalated), `CoverageVerdict`, objets
+- **domain/** : `PolicyQuestion`, `Answer` (verdict/citations/escalated), `CoverageVerdict`, objets
   de valeur police, et les **règles de grounding + abstention** (pas de verdict sans citation ;
   péril inconnu → abstention ; interprétatif/conditional → escalade). Pur.
-- **application/** — ports (`LlmPort`, `PolicyPort`, `MemoryPort`, `TracePort`, `ClockPort`) + le
+- **application/** : ports (`LlmPort`, `PolicyPort`, `MemoryPort`, `TracePort`, `ClockPort`) + le
   use-case `AnswerQuestion` (routage + chemin factuel + chemin interprétatif + escalade) + un
   agrégateur self-consistency (pur : à partir de N verdicts échantillonnés, calcule l'accord).
-- **infrastructure/** — graphe LangGraph, adaptateur LiteLLM (explication temp 0 / self-consistency
+- **infrastructure/** : graphe LangGraph, adaptateur LiteLLM (explication temp 0 / self-consistency
   temp > 0), adaptateur fixtures police, mémoire Redis, tracer Langfuse.
 
 ## 4. La boucle ReAct
 
 Une seule boucle **raison → action → observation** pilote l'agent ; les outils police (dont
 `get_coverage`) sont des outils que le **modèle choisit**, pas un pipeline câblé. La sécurité vient
-de **garde-fous code autour de la boucle**, pas du retrait de la liberté de l'agent — donc c'est du
+de **garde-fous code autour de la boucle**, pas du retrait de la liberté de l'agent ; donc c'est du
 vrai ReAct **et** c'est sûr.
 
 ```mermaid
@@ -73,23 +73,23 @@ stateDiagram-v2
 | **Guard** (garde-fou code) | accepter une réponse `couvert`/`pas-couvert` **seulement si** un résultat `get_coverage` pour un péril validé est dans la trajectoire, **avec sa clause** ; `conditional` et interprétatif → toujours Escalate. Deux gates déterministes de plus sur une réponse *affirmative* : la police doit être **en vigueur** (active + payée), et un montant réclamé ne doit pas dépasser le **plafond contraignant** (`sub_limit` sinon `limit`) → sinon Escalate | domaine |
 | **Escalate** | construire un **brouillon advisory** via self-consistency (N échantillons, temp > 0) + **accord en métadonnée** (pas un gate) ; émettre `QuestionEscalatedToHuman` | `LlmPort` + agrégateur |
 
-**Garde-fous (code, pas le modèle) :** un verdict doit être **adossé à un résultat `get_coverage`** —
+**Garde-fous (code, pas le modèle) :** un verdict doit être **adossé à un résultat `get_coverage`** ;
 le modèle ne peut pas affirmer une couverture qu'il n'a pas consultée ; péril validé ou abstention ;
 `conditional`/interprétatif → escalade ; un **BudgetGuard** (plafond tokens, comme #2) + max-étapes
 bornent la boucle. La **mémoire** est lue à l'entrée (résoudre le `policy_id` d'un suivi) et écrite à
-la sortie — contexte conversationnel seulement ; **toute affirmation de couverture est re-groundée
+la sortie ; contexte conversationnel seulement ; **toute affirmation de couverture est re-groundée
 via `get_coverage`, jamais depuis la mémoire**.
 
 ## 5. Contrats de données
 - **PolicyQuestion** : `text`, `policy_id`, `session_id?`, `claim_amount?` (montant structuré
-  optionnel réclamé — comparé au plafond contraignant par le guard).
+  optionnel réclamé, comparé au plafond contraignant par le guard).
 - **Policy** (fixtures = stand-in PAS) : `status` (active/lapsed/cancelled), `payment_status`
-  (paid/overdue), `deductible`, `renewal_date`, `product`, et `perils` (ensemble fermé) — chaque
+  (paid/overdue), `deductible`, `renewal_date`, `product`, et `perils` (ensemble fermé), chaque
   péril portant verdict + clause + exclusion + structure de paiement (`limit`, `sub_limit`,
   `deductible` par péril). `in_force` = active **et** payée.
 - **CoverageVerdict** (de `get_coverage`) : `covered | not_covered | conditional`, `clause`,
   `missing_fact` optionnel, plus `limit / sub_limit / deductible` et un `binding_cap` = `sub_limit`
-  sinon `limit`. *Note de périmètre : stand-in à réalisme moyen — statut/paiement + plafonds par
+  sinon `limit`. *Note de périmètre : stand-in à réalisme moyen : statut/paiement + plafonds par
   péril sont modélisés (ils déclenchent de vraies escalades), mais avenants, versioning, grand
   livre de primes et gros volume sont hors périmètre (intégration PAS réelle / RAG documentaire =
   Projet #10).*
@@ -99,7 +99,7 @@ via `get_coverage`, jamais depuis la mémoire**.
 
 | # | Décision | Pourquoi |
 |---|----------|-----|
-| AD1 | Orchestration **LangGraph** | justifiée par une **vraie boucle ReAct cyclique** + état/mémoire conversationnel + fan-out self-consistency — un vrai besoin (contrairement à la boucle simple de #2) |
+| AD1 | Orchestration **LangGraph** | justifiée par une **vraie boucle ReAct cyclique** + état/mémoire conversationnel + fan-out self-consistency, un vrai besoin (contrairement à la boucle simple de #2) |
 | AD2 | **Verdict de couverture déterministe ; le LLM explique** | rend « pas d'hallucination de couverture » structurel (leçon #2) |
 | AD3 | **Couverture interprétative → toujours escalade** | l'interprétation est territoire humain (alerte-pas-décision, leçon #1) |
 | AD4 | **Valider le péril extrait contre l'ensemble fermé** | le déterminisme ne vaut que son entrée ; inconnu → abstention |
@@ -128,7 +128,7 @@ minimisation des données + frontière contenu-non-fiable. Note formelle dans le
 
 ## 9. Testabilité & évaluation
 - **Offline (déterministe, barrière CI) :** routage-vers-lookup, validation du péril, abstention,
-  conditional → escalade, vérifs de citations, mémoire-non-source — via fixtures + `LlmPort` scripté.
+  conditional → escalade, vérifs de citations, mémoire-non-source ; via fixtures + `LlmPort` scripté.
 - **Online (local/opt-in) :** qualité du brouillon interprétatif + accord self-consistency avec le
   vrai modèle ; taux de fausse réponse mesuré sur les chemins modèle.
 - Unités pures : règles grounding/abstention, agrégateur self-consistency.

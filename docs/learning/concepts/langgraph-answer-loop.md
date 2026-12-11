@@ -2,7 +2,7 @@
 
 ## Why a graph at all
 
-The loop could be a plain `for` loop (and is — `application/answer.py`). LangGraph is added as an
+The loop could be a plain `for` loop (and is: `application/answer.py`). LangGraph is added as an
 **infrastructure adapter** (`infrastructure/graph.py`) for three concrete reasons, not by default:
 explicit nodes/edges make the loop and its guard visible; per-node events map cleanly to traces; and
 it is the ecosystem the roadmap wants to practise at the right (low) level of control. This follows

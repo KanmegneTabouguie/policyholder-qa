@@ -1,4 +1,4 @@
-# Progress — policyholder-qa (#3)
+# Progress: policyholder-qa (#3)
 
 Competency tracker. A level moves only on evidence (a passed exercise or assessment), not assertion.
 

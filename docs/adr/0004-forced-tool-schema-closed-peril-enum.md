@@ -1,4 +1,4 @@
-# AD-0004 — Forced tool-call schema with a closed peril enum
+# AD-0004: Forced tool-call schema with a closed peril enum
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0002 (deterministic grounding), AD-0010 (temperature 0)
@@ -18,7 +18,7 @@ an `Escalate`, never a guess.
 
 ## Why
 
-- The peril enum means the model **cannot invent a peril** — function-call valid-name rate is 100%
+- The peril enum means the model **cannot invent a peril**; function-call valid-name rate is 100%
   by construction, and an out-of-policy peril is impossible rather than merely unlikely.
 - A forced tool-call keeps every step machine-actionable and traceable.
 - Failing closed (parse ambiguity -> escalate) keeps the safety property on the model's bad days.

@@ -1,4 +1,4 @@
-# AD-0009 — Prompts code-versioned in git; traces tagged with the prompt version
+# AD-0009: Prompts code-versioned in git; traces tagged with the prompt version
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0006 (gateway), AD-0001 (tracing via nodes)

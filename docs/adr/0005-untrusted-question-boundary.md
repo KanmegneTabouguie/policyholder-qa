@@ -1,4 +1,4 @@
-# AD-0005 — The policyholder's question is untrusted data
+# AD-0005: The policyholder's question is untrusted data
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0002 (deterministic grounding), AD-0004 (forced schema)

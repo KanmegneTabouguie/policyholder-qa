@@ -1,4 +1,4 @@
-# MISSION-001 — MVP core (loop + guard + deterministic coverage)
+# MISSION-001: MVP core (loop + guard + deterministic coverage)
 
 - **Mode:** Autonome (knowledge transfer after)
 - **Objective:** a verifiable, offline, deterministic core that answers coverage questions grounded
@@ -10,9 +10,9 @@
 - Every affirmative `Answer` carries a citation (`domain/grounding.py`).
 
 ## What was built
-- `domain/` — `Policy`, `PerilEntry`, `CoverageVerdict`, `Answer`, `PolicyQuestion`; grounding rule.
-- `application/` — the plain ReAct loop (`answer.py`), the guard rail (`guard.py`), ports.
-- `infrastructure/policy_fixtures.py` — deterministic `PolicyPort` over `policies/*.json`.
+- `domain/`: `Policy`, `PerilEntry`, `CoverageVerdict`, `Answer`, `PolicyQuestion`; grounding rule.
+- `application/`: the plain ReAct loop (`answer.py`), the guard rail (`guard.py`), ports.
+- `infrastructure/policy_fixtures.py`: deterministic `PolicyPort` over `policies/*.json`.
 - Enriched fixtures: `status`, `payment_status`, per-peril `limit`/`sub_limit`/`deductible`, giving
   real escalation paths (lapsed policy, over-cap claim).
 

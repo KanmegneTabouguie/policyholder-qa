@@ -1,4 +1,4 @@
-"""PolicyPort over structured fixtures — a stand-in for the insurer's Policy Admin System.
+"""PolicyPort over structured fixtures: a stand-in for the insurer's Policy Admin System.
 
 `get_coverage` is deterministic: it reads the policy record and validates the peril against the
 policy's closed set (unknown peril / unknown policy are explicit statuses, never a guess).

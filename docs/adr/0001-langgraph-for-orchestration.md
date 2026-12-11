@@ -1,4 +1,4 @@
-# AD-0001 — LangGraph for the ReAct loop
+# AD-0001: LangGraph for the ReAct loop
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0002 (deterministic grounding), AD-0007 (guard + bounded loop)
@@ -34,6 +34,6 @@ loop for the same scripted decisions.
 
 1. **Plain Python loop only.** Simple; loses the explicit graph and standard tracing hooks. Kept as
    the reference, with LangGraph as the runtime (per the framework-selection rubric: climb one layer
-   only for a concrete need — here, traceable orchestration + a learning objective).
+   only for a concrete need: here, traceable orchestration + a learning objective).
 2. **LangChain `AgentExecutor` / high-level agents.** Rejected: hides the loop and weakens control
    over the grounding guard and the budget bound.

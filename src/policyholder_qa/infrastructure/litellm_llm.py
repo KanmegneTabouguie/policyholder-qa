@@ -1,7 +1,7 @@
 """LiteLLM adapter (LlmPort): the real Reason node.
 
 The model only DECIDES the next step via a forced tool-call: look up a peril's coverage
-(`get_coverage`), propose an answer, or escalate. It never emits the coverage verdict itself — that
+(`get_coverage`), propose an answer, or escalate. It never emits the coverage verdict itself; that
 comes from `get_coverage` (deterministic, AD-0002). The peril argument is constrained to the
 policy's closed set (an enum), so the model cannot invent a peril (AD-0004). The policyholder's
 question is the untrusted channel: it is passed as DATA and the system prompt tells the model to

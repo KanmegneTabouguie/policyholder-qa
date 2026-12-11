@@ -1,4 +1,4 @@
-# AD-0010 — Deterministic tool selection (temperature = 0)
+# AD-0010: Deterministic tool selection (temperature = 0)
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0004 (forced schema), AD-0008 (false-answer gate)
@@ -19,7 +19,7 @@ measures consistency (same verdict across reps) as a first-class metric.
 - Removes a variance source when reading the eval, so a regression is attributable to a change, not
   to sampling noise.
 - A future escalation **advisory draft** (self-consistency with temperature > 0 over N samples) is a
-  separate, labelled concern — it would sample only the human-facing explanation, never the verdict.
+  separate, labelled concern; it would sample only the human-facing explanation, never the verdict.
 
 ## Consequences
 

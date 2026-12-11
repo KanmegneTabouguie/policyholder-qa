@@ -61,7 +61,7 @@ class Policy(BaseModel):
 
 
 class CoverageVerdict(BaseModel):
-    """The deterministic result of `get_coverage` — the authoritative coverage fact."""
+    """The deterministic result of `get_coverage`: the authoritative coverage fact."""
 
     policy_id: str
     peril: str

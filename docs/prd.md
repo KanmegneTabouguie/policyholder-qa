@@ -1,4 +1,4 @@
-# PRD — Policyholder Q&A assistant (#3)
+# PRD: Policyholder Q&A assistant (#3)
 
 - **BMAD role:** Product Manager (PRD)
 - **Project:** #3 (Level 0 Foundations) · single-agent · Policy Admin
@@ -8,7 +8,7 @@
 ## 1. Summary
 A ReAct agent that answers a policyholder's questions about **their** policy, **grounded** in the
 policy, reasoning step by step, reliable on interpretive questions (self-consistency), with
-conversational memory — and that **abstains + escalates** rather than ever **hallucinating
+conversational memory; and that **abstains + escalates** rather than ever **hallucinating
 coverage**. It learns ReAct, CoT, self-consistency, memory and tracing on top of #2's grounded
 tool-calling agent.
 
@@ -52,7 +52,7 @@ A typed object:
 **Rules (safety):**
 - `covered` / `not_covered` only on a **factual** question, from a deterministic lookup, **with a citation**. No citation → `abstain`.
 - `conditional` (coverage depends on a fact we do not have) → **never assert covered**: **escalate** to a human, citing the exclusion (asking the fact then deciding would put the agent back in charge of coverage).
-- **Interpretive coverage is never asserted** → `verdict = escalate`; `answer_text` is an advisory draft (built with self-consistency) for a human to confirm. Coverage interpretation is **human territory** (alert-not-decision — the #1 lesson).
+- **Interpretive coverage is never asserted** → `verdict = escalate`; `answer_text` is an advisory draft (built with self-consistency) for a human to confirm. Coverage interpretation is **human territory** (alert-not-decision, the #1 lesson).
 
 ## 6. Functional requirements
 | ID | Requirement |
@@ -60,11 +60,11 @@ A typed object:
 | FR1 | Accept a question + `policy_id` (+ optional `session_id`). |
 | FR2 | Run a bounded **ReAct** loop (LangGraph) acting on the policy tools. |
 | FR3 | **Route** the question: factual/coverage vs interpretive. |
-| FR4 | **Factual/coverage:** the verdict comes from a **deterministic** `get_coverage` lookup; the LLM only explains and **cites the clause**. The **peril fed to the lookup must be validated against the policy's closed peril set** — unknown/ambiguous → `abstain`, never guess. |
+| FR4 | **Factual/coverage:** the verdict comes from a **deterministic** `get_coverage` lookup; the LLM only explains and **cites the clause**. The **peril fed to the lookup must be validated against the policy's closed peril set**; unknown/ambiguous → `abstain`, never guess. |
 | FR5 | **Interpretive:** CoT + **self-consistency** (N sampled reasoning paths at temperature > 0) build an **advisory draft** for a human; the agent **does not assert** an interpretive verdict → `verdict = escalate`, reporting `agreement`. |
 | FR6 | **Abstain or escalate** when: no clause grounds the answer · unknown/ambiguous peril · `conditional` without the deciding fact · interpretive · invalid `policy_id`. Emit `QuestionEscalatedToHuman`. |
 | FR7 | Every non-abstain/non-escalate answer carries **citations**; never assert coverage without a cited clause. |
-| FR8 | **Session memory** = conversational context only (policy id + prior turns), session-scoped and minimized. **Every coverage claim is re-grounded from the policy each turn — never from memory.** |
+| FR8 | **Session memory** = conversational context only (policy id + prior turns), session-scoped and minimized. **Every coverage claim is re-grounded from the policy each turn, never from memory.** |
 | FR9 | **Untrusted-content boundary**: policy free-text is data, never instructions (from #2). |
 | FR10 | **Langfuse trace** per request (reasoning steps, tool calls, samples, agreement, tokens). |
 | FR11 | **Transparency**: answers labelled AI-generated; minimal **Streamlit chat** UI. |
@@ -88,14 +88,14 @@ A typed object:
 > residual false-answer risk lives on the **model-driven** paths (peril extraction, routing,
 > interpretive drafting) which are **measured online**, not gated in CI (non-deterministic).
 
-## 8. Governance — AI Act
+## 8. Governance: AI Act
 **Limited-risk (transparency):** an assistant, not an automated decision *on* the policyholder (no
 pricing/claims/underwriting) → not Annex-III high-risk. Because wrong coverage info is harmful, three
 controls are **hard regardless of tier**:
-- **Transparency** — output labelled AI-generated (FR11).
-- **Human oversight** — abstain on ungrounded; **interpretive and `conditional` coverage always escalate** to a human (the agent drafts, the human decides, FR5-6).
-- **Grounding** — deterministic coverage verdict + cited clause (FR4, FR7); no hallucinated coverage.
-- **Data governance (RGPD)** — minimization (FR12); untrusted-content containment (FR9); no new PII store.
+- **Transparency**: output labelled AI-generated (FR11).
+- **Human oversight**: abstain on ungrounded; **interpretive and `conditional` coverage always escalate** to a human (the agent drafts, the human decides, FR5-6).
+- **Grounding**: deterministic coverage verdict + cited clause (FR4, FR7); no hallucinated coverage.
+- **Data governance (RGPD)**: minimization (FR12); untrusted-content containment (FR9); no new PII store.
 
 ## 9. Evaluation & FinOps
 **Golden dataset** (~12-15 cases): factual covered / not-covered · `conditional` (expected: ask or
@@ -141,5 +141,5 @@ eval gate holds **false-answer rate = 0** on the deterministic paths.
 ## 13. Next (BMAD)
 Architecture (LangGraph ReAct graph; factual/interpretive routing; deterministic `get_coverage`;
 self-consistency aggregation; session memory; escalation; hexagonal; ADRs incl. the framework
-decision and the temperature split — 0 for the explanation, > 0 for self-consistency; threat model)
+decision and the temperature split: 0 for the explanation, > 0 for self-consistency; threat model)
 → sharded stories. Likely its own repo `policyholder-qa`.

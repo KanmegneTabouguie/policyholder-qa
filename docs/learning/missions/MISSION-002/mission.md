@@ -1,8 +1,8 @@
-# MISSION-002 — live adapters (LangGraph + LiteLLM + Streamlit + online eval)
+# MISSION-002: live adapters (LangGraph + LiteLLM + Streamlit + online eval)
 
 - **Mode:** Autonome (knowledge transfer after)
-- **Objective:** wire the deterministic core to a real runtime — LangGraph orchestration, a LiteLLM
-  Reason node, a Streamlit chat — and an online evaluation suite, without weakening any safety
+- **Objective:** wire the deterministic core to a real runtime (LangGraph orchestration, a LiteLLM
+  Reason node, a Streamlit chat) and an online evaluation suite, without weakening any safety
   property.
 
 ## Acceptance (all met)
@@ -14,13 +14,13 @@
 - `tests/test_benchmark.py`: benchmark labels validated against the fixtures offline (no LLM).
 
 ## What was built
-- `infrastructure/graph.py` — `LangGraphAnswerer` (`StateGraph`: reason + call_tool), same guard and
+- `infrastructure/graph.py`: `LangGraphAnswerer` (`StateGraph`: reason + call_tool), same guard and
   bounds as the plain loop.
-- `infrastructure/litellm_llm.py` — `LiteLLMReason` (`LlmPort`): forced tool-call, peril enum,
+- `infrastructure/litellm_llm.py`: `LiteLLMReason` (`LlmPort`): forced tool-call, peril enum,
   temperature 0, prompt identity (version + hash) on every trace.
 - `infrastructure/langfuse_trace.py`, `infrastructure/settings.py`, `app.py` (composition root),
   `streamlit_app.py` (grounded chat).
-- `evals/` — benchmark (`scenarios.yaml`), protocol (`thresholds.yaml`), scorers, `online_eval.py`
+- `evals/`: benchmark (`scenarios.yaml`), protocol (`thresholds.yaml`), scorers, `online_eval.py`
   (writes `RESULTS.md`); `.github/workflows/online.yml` (nightly, opt-in).
 
 ## What this teaches

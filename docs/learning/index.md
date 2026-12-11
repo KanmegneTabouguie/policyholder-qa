@@ -1,4 +1,4 @@
-# Learning docs — policyholder-qa (#3)
+# Learning docs: policyholder-qa (#3)
 
 Knowledge transfer tied to the real code of this repo: how the ReAct answer loop, the deterministic
 coverage grounding, and the safety gates actually work, so the engineer can reproduce and extend
@@ -11,8 +11,8 @@ them without an AI agent.
 - [Evaluating with a false-answer-rate gate](concepts/false-answer-rate-eval.md)
 
 ## Missions
-- [MISSION-001 — MVP core (loop + guard + deterministic coverage)](missions/MISSION-001/mission.md)
-- [MISSION-002 — live adapters (LangGraph + LiteLLM + Streamlit + online eval)](missions/MISSION-002/mission.md)
+- [MISSION-001: MVP core (loop + guard + deterministic coverage)](missions/MISSION-001/mission.md)
+- [MISSION-002: live adapters (LangGraph + LiteLLM + Streamlit + online eval)](missions/MISSION-002/mission.md)
 
 ## See also
 - Decisions: [../adr/](../adr/README.md)

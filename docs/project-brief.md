@@ -1,4 +1,4 @@
-# Project Brief — Policyholder Q&A assistant (ReAct + CoT + self-consistency + memory)
+# Project Brief: Policyholder Q&A assistant (ReAct + CoT + self-consistency + memory)
 
 - **BMAD role:** Analyst
 - **Project:** #3 (Level 0 Foundations) · **Type:** single-agent
@@ -11,7 +11,7 @@ A policyholder asks questions about *their* policy: "Am I covered for water dama
 deductible?", "Is a burst pipe covered while the home was vacant?". The assistant must answer
 **grounded in the policy**, reason **step by step**, stay **reliable** on interpretive answers,
 **remember the conversation**, and **abstain + escalate** when it cannot ground an answer. Cardinal
-rule: **never hallucinate coverage** — telling someone they are covered when they are not is harmful.
+rule: **never hallucinate coverage**; telling someone they are covered when they are not is harmful.
 
 This is where the *reasoning* skills are learned on top of #2's tool-calling agent: **ReAct**
 (reason→act→observe), **Chain-of-Thought**, **self-consistency**, **conversational memory**, and
@@ -73,11 +73,11 @@ LiteLLM gateway (Claude tiers, EU; `tier-premium` default) · Langfuse · Redis 
 shared-infra · **Authentik SSO** (UI protected, from #2 onward). #1 MCP server optional.
 
 ## Framework pre-selection (grid)
-**LangGraph** — justified by concrete triggers (cyclic ReAct, conversational state/memory,
+**LangGraph**: justified by concrete triggers (cyclic ReAct, conversational state/memory,
 self-consistency fan-out + aggregation), **not** a learning default. Formalized as an ADR at the
 Architecture stage. Grid: `02-quote-assistant/docs/learning/concepts/framework-selection.md`.
 
-## Governance — AI Act
+## Governance: AI Act
 **Limited-risk (transparency):** a policyholder assistant, not an automated decision *on* the person
 (no pricing/claims/underwriting), so not Annex-III high-risk. But because wrong coverage info is
 harmful, three controls are **hard requirements regardless of tier**: **grounding** (deterministic
@@ -89,7 +89,7 @@ on policy free-text (from #2).
 Given a question: a **grounded, cited** answer **or** an **abstention + escalation**; the agent
 **never asserts coverage it cannot ground**. Eval on a **golden dataset** (question, `policy_id`,
 expected answer/abstention, expected clause), with two abstention error types named and prioritized:
-- **False-answer rate** (should have abstained but answered — the **dangerous** error): **hard gate = 0**.
+- **False-answer rate** (should have abstained but answered, the **dangerous** error): **hard gate = 0**.
 - **Over-abstention rate** (could have answered but abstained): minimize, not a hard gate.
 Plus: grounding/citation correctness, self-consistency agreement (interpretive), token cost/latency.
 

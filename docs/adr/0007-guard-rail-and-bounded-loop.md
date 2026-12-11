@@ -1,4 +1,4 @@
-# AD-0007 — Guard rail + bounded loop + in-force & payout gates
+# AD-0007: Guard rail + bounded loop + in-force & payout gates
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0002 (deterministic grounding), AD-0008 (abstain/escalate)
@@ -14,9 +14,9 @@ A **guard** (`application/guard.py`) accepts an affirmative answer only if it is
 `get_coverage` result with a clause, and applies two further deterministic gates on an *affirmative*
 answer:
 
-1. **Policy in force** — `status == active` AND `payment_status == paid`; a lapsed/unpaid policy
+1. **Policy in force**: `status == active` AND `payment_status == paid`; a lapsed/unpaid policy
    covers nothing, so a covered peril still escalates.
-2. **Binding payout cap** — a `claim_amount` above `sub_limit` (else `limit`) is a partial
+2. **Binding payout cap**: a `claim_amount` above `sub_limit` (else `limit`) is a partial
    settlement and escalates to a human adjuster.
 
 `conditional`/interpretive always escalates. The loop is bounded by a **token budget** and a

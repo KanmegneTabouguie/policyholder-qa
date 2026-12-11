@@ -1,4 +1,4 @@
-# AD-0002 — Deterministic coverage lookup is authoritative
+# AD-0002: Deterministic coverage lookup is authoritative
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0004 (forced schema), AD-0007 (guard), AD-0008 (abstain/escalate)

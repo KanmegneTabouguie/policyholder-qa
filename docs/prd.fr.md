@@ -1,4 +1,4 @@
-# PRD — Assistant Q&R assuré (#3)
+# PRD : Assistant Q&R assuré (#3)
 
 - **Rôle BMAD :** Product Manager (PRD)
 - **Projet :** #3 (Niveau 0 Fondations) · mono-agent · Policy Admin
@@ -8,7 +8,7 @@
 ## 1. Résumé
 Un agent ReAct qui répond aux questions d'un assuré sur **sa** police, **groundé** dans la police,
 en raisonnant pas à pas, fiable sur les questions interprétatives (self-consistency), avec mémoire
-conversationnelle — et qui **s'abstient + escalade** plutôt que de jamais **halluciner une
+conversationnelle ; et qui **s'abstient + escalade** plutôt que de jamais **halluciner une
 couverture**. Il apprend ReAct, CoT, self-consistency, mémoire et tracing au-dessus de l'agent
 groundé à tool-calling de #2.
 
@@ -52,7 +52,7 @@ Un objet typé :
 **Règles (sécurité) :**
 - `covered` / `not_covered` seulement sur une question **factuelle**, depuis un lookup déterministe, **avec citation**. Pas de citation → `abstain`.
 - `conditional` (la couverture dépend d'un fait qu'on n'a pas) → **ne jamais affirmer couvert** : **escalade** vers un humain, en citant l'exclusion (poser le fait puis trancher remettrait l'agent aux commandes de la couverture).
-- **La couverture interprétative n'est jamais affirmée** → `verdict = escalate` ; `answer_text` est un brouillon advisory (construit par self-consistency) à confirmer par un humain. L'interprétation de couverture est **territoire humain** (alerte-pas-décision — leçon #1).
+- **La couverture interprétative n'est jamais affirmée** → `verdict = escalate` ; `answer_text` est un brouillon advisory (construit par self-consistency) à confirmer par un humain. L'interprétation de couverture est **territoire humain** (alerte-pas-décision, leçon #1).
 
 ## 6. Exigences fonctionnelles
 | ID | Exigence |
@@ -60,11 +60,11 @@ Un objet typé :
 | FR1 | Accepter une question + `policy_id` (+ `session_id` optionnel). |
 | FR2 | Boucle **ReAct** bornée (LangGraph) agissant sur les outils police. |
 | FR3 | **Router** la question : factuelle/couverture vs interprétative. |
-| FR4 | **Factuel/couverture :** le verdict vient d'un lookup **déterministe** `get_coverage` ; le LLM ne fait qu'expliquer et **citer la clause**. Le **péril passé au lookup doit être validé contre l'ensemble fermé de périls de la police** — inconnu/ambigu → `abstain`, jamais deviner. |
+| FR4 | **Factuel/couverture :** le verdict vient d'un lookup **déterministe** `get_coverage` ; le LLM ne fait qu'expliquer et **citer la clause**. Le **péril passé au lookup doit être validé contre l'ensemble fermé de périls de la police** ; inconnu/ambigu → `abstain`, jamais deviner. |
 | FR5 | **Interprétatif :** CoT + **self-consistency** (N chemins échantillonnés à température > 0) construisent un **brouillon advisory** pour un humain ; l'agent **n'affirme pas** de verdict interprétatif → `verdict = escalate`, en reportant `agreement`. |
 | FR6 | **Abstention ou escalade** si : aucune clause ne grounde · péril inconnu/ambigu · `conditional` sans le fait décisif · interprétatif · `policy_id` invalide. Émettre `QuestionEscalatedToHuman`. |
 | FR7 | Toute réponse non-abstention/non-escalade porte des **citations** ; jamais affirmer une couverture sans clause citée. |
-| FR8 | **Mémoire de session** = contexte conversationnel seulement (policy id + tours précédents), bornée à la session et minimisée. **Toute affirmation de couverture est re-groundée depuis la police à chaque tour — jamais depuis la mémoire.** |
+| FR8 | **Mémoire de session** = contexte conversationnel seulement (policy id + tours précédents), bornée à la session et minimisée. **Toute affirmation de couverture est re-groundée depuis la police à chaque tour, jamais depuis la mémoire.** |
 | FR9 | **Frontière contenu-non-fiable** : le texte libre de police est une donnée, jamais une instruction (de #2). |
 | FR10 | **Trace Langfuse** par requête (étapes de raisonnement, appels d'outils, échantillons, accord, tokens). |
 | FR11 | **Transparence** : réponses étiquetées générées par IA ; UI **chat Streamlit** minimale. |
@@ -88,14 +88,14 @@ Un objet typé :
 > Le risque résiduel de fausse réponse vit sur les chemins **pilotés par le modèle** (extraction du
 > péril, routage, brouillon interprétatif), **mesurés online**, non gatés en CI (non déterministes).
 
-## 8. Gouvernance — AI Act
+## 8. Gouvernance : AI Act
 **Risque limité (transparence) :** un assistant, pas une décision automatisée *sur* l'assuré (ni
 tarif/sinistre/souscription) → pas haut risque Annexe III. Comme une info de couverture fausse est
 nuisible, trois contrôles sont **durs quel que soit le tier** :
-- **Transparence** — sortie étiquetée générée par IA (FR11).
-- **Supervision humaine** — abstention si non-groundé ; **l'interprétatif et le `conditional` escaladent toujours** vers un humain (l'agent rédige, l'humain décide, FR5-6).
-- **Grounding** — verdict de couverture déterministe + clause citée (FR4, FR7) ; pas d'hallucination de couverture.
-- **Gouvernance des données (RGPD)** — minimisation (FR12) ; contenu non fiable contenu (FR9) ; pas de nouveau stockage PII.
+- **Transparence** : sortie étiquetée générée par IA (FR11).
+- **Supervision humaine** : abstention si non-groundé ; **l'interprétatif et le `conditional` escaladent toujours** vers un humain (l'agent rédige, l'humain décide, FR5-6).
+- **Grounding** : verdict de couverture déterministe + clause citée (FR4, FR7) ; pas d'hallucination de couverture.
+- **Gouvernance des données (RGPD)** : minimisation (FR12) ; contenu non fiable contenu (FR9) ; pas de nouveau stockage PII.
 
 ## 9. Évaluation & FinOps
 **Golden dataset** (~12-15 cas) : factuel couvert / pas-couvert · `conditional` (attendu : poser ou
@@ -142,5 +142,5 @@ mesuré ; la barrière d'éval tient un **taux de fausse réponse = 0** sur les 
 ## 13. Suite (BMAD)
 Architecture (graphe ReAct LangGraph ; routage factuel/interprétatif ; `get_coverage` déterministe ;
 agrégation self-consistency ; mémoire de session ; escalade ; hexagonal ; ADR dont le choix de
-framework et le **split de température** — 0 pour l'explication, > 0 pour la self-consistency ; threat
+framework et le **split de température** : 0 pour l'explication, > 0 pour la self-consistency ; threat
 model) → stories shardées. Probablement son propre dépôt `policyholder-qa`.

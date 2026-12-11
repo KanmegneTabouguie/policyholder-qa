@@ -1,4 +1,4 @@
-# AD-0003 — Structured policy fixtures as a Policy Admin System stand-in
+# AD-0003: Structured policy fixtures as a Policy Admin System stand-in
 
 - **Status:** Accepted (2026-12-10)
 - **Relates to:** AD-0002 (deterministic grounding)
@@ -6,14 +6,14 @@
 ## Context
 
 The knowledge base behind the agent has to be realistic. A real insurer reads coverage from a
-**Policy Admin System** (Guidewire, Duck Creek, ...) — a structured policy database/API — not by
+**Policy Admin System** (Guidewire, Duck Creek, ...), a structured policy database/API, not by
 parsing PDFs at question time.
 
 ## Decision
 
 Model the KB as **structured policy fixtures** (`policies/*.json`) behind a `PolicyPort`
 (`get_policy` / `get_coverage`). Each policy carries lifecycle facts (`status`, `payment_status`),
-a deductible, a renewal date, and a closed set of perils — each peril with a coverage verdict, a
+a deductible, a renewal date, and a closed set of perils, each peril with a coverage verdict, a
 clause reference, an optional exclusion, and a payout structure (`limit`, `sub_limit`, per-peril
 `deductible`). This is a **medium-realism** stand-in: enough to drive real escalation paths.
 
