@@ -31,6 +31,20 @@ n'est pas adossée à cette recherche. Résultat : l'agent ne peut pas « halluc
 C'est fidèle à la réalité : un assureur lit la couverture dans un **système de gestion de polices**
 (une base structurée), pas en relisant un PDF à chaque question.
 
+## « Agent » ou workflow ?
+
+<div class="card">
+
+Je dis « agent », mais techniquement c'est un **workflow** (contraint), pas un agent autonome. Le
+critère : qui décide de l'étape suivante, le code ou le modèle ? Le pattern est ReAct (raisonner,
+agir, observer), mais la boucle est **bornée** et le verdict vient de la recherche déterministe, pas
+du modèle ; le modèle peut seulement **escalader**, jamais dévier. Un pipeline sans LLM donnerait le
+même verdict, c'est ce que prouve le test d'équivalence. Et c'est délibéré : un workflow est plus
+prévisible, auditable et plus sûr. Distinction détaillée
+[ici](https://github.com/KanmegneTabouguie/quote-assistant/blob/main/docs/learning/concepts/workflow-vs-agent.md).
+
+</div>
+
 ## « Couvert » n'est jamais une propriété du risque seul
 
 C'est le point que l'on sous-estime. Être couvert dépend de **trois** faits, et tous sont dans le

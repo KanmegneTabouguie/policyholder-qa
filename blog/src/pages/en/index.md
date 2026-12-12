@@ -31,6 +31,20 @@ result, the agent cannot "hallucinate" coverage.
 This matches reality: an insurer reads coverage from a **Policy Admin System** (a structured
 database), not by re-reading a PDF on every question.
 
+## "Agent" or workflow?
+
+<div class="card">
+
+I say "agent", but technically this is a (constrained) **workflow**, not an autonomous agent. The
+test: who decides the next step, the code or the model? The pattern is ReAct (reason, act, observe),
+but the loop is **bounded** and the verdict comes from the deterministic lookup, not the model; the
+model can only **escalate**, never go off the rails. A no-LLM pipeline would reach the same verdict,
+which the equivalence test proves. And that is deliberate: a workflow is more predictable, auditable
+and safer. The distinction, written up
+[here](https://github.com/KanmegneTabouguie/quote-assistant/blob/main/docs/learning/concepts/workflow-vs-agent.md).
+
+</div>
+
 ## "Covered" is never a property of the peril alone
 
 This is the part that gets underestimated. Being covered depends on **three** facts, and all live
