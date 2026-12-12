@@ -19,3 +19,6 @@ them without an AI agent.
 - Architecture: [../architecture.md](../architecture.md) ([fr](../architecture.fr.md))
 - Framework choice rationale: #2 `docs/learning/concepts/framework-selection.md` (the rubric this
   project follows).
+- Workflow vs Agent (and why LangGraph, not LangChain): the canonical cross-project lesson lives in #2,
+  [docs/learning/concepts/workflow-vs-agent.md](https://github.com/KanmegneTabouguie/quote-assistant/blob/main/docs/learning/concepts/workflow-vs-agent.md)
+  (#3's ReAct loop is a constrained workflow).

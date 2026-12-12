@@ -31,6 +31,13 @@ The nodes call the **same application/domain functions** as the plain loop (`gua
 LangGraph owns *orchestration*, never the coverage rule. That is what keeps the core runnable and
 testable without the framework (the offline eval never imports LangGraph).
 
+## Workflow, not agent (why this is safe)
+
+This ReAct loop is a **constrained workflow**: the bound (`max_steps`) and the guard mean the model
+can only `escalate`, never drive the path off the rails; the coverage verdict comes from
+`get_coverage`, not the model. The equivalence test (graph == plain loop) is the proof. See the
+canonical cross-project lesson: [Workflow vs Agent (and why LangGraph, not LangChain)](https://github.com/KanmegneTabouguie/quote-assistant/blob/main/docs/learning/concepts/workflow-vs-agent.md).
+
 ## Where to look
 `infrastructure/graph.py`, `tests/test_graph.py`. Decision: AD-0001. Rubric: #2
 `docs/learning/concepts/framework-selection.md`.
