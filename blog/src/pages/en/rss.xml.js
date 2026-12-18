@@ -11,9 +11,8 @@ export function GET(context) {
     site: context.site,
     items: [
       {
-        title: 'I built an insurance agent that refuses to guess',
-        description:
-          "An AI agent that answers a policyholder's questions about their policy, cites the clause, and would rather escalate than assert coverage. The verdict is a deterministic lookup, not the model's opinion. False-answer rate: zero. And what evaluating it live revealed.",
+        title: "Checking coverage before answering a policyholder",
+        description: "A ReAct loop finds the clause. Python checks the answer and decides when to hand off.",
         pubDate: new Date('2026-12-11'),
         link: '/policyholder-qa/en/',
         categories: ['ai', 'evaluation', 'insurance', 'react', 'langgraph'],

@@ -11,9 +11,8 @@ export function GET(context) {
     site: context.site,
     items: [
       {
-        title: "J'ai construit un agent d'assurance qui refuse de deviner",
-        description:
-          "Un agent IA qui répond aux questions d'un assuré sur sa police, cite la clause, et préfère escalader plutôt qu'affirmer une couverture. Le verdict est une recherche déterministe, pas une opinion du modèle. Taux de fausse réponse : zéro. Et ce que l'évaluation en conditions réelles a révélé.",
+        title: "Un assistant qui vérifie la garantie avant de répondre",
+        description: "Une boucle ReAct pour chercher la clause et des règles Python pour accepter la réponse ou passer la main.",
         pubDate: new Date('2026-12-11'),
         link: '/policyholder-qa/',
         categories: ['ai', 'evaluation', 'insurance', 'react', 'langgraph'],

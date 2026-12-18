@@ -1,25 +1,107 @@
 ---
 layout: ../../layouts/Post.astro
-title: "I built an insurance agent that refuses to guess"
-description: "An AI agent that answers a policyholder's questions about their policy, cites the clause, and would rather escalate to a human than assert coverage. And what evaluating it live taught me."
+title: "Checking coverage before answering a policyholder"
+description: "A ReAct loop finds the clause. Python checks the answer and decides when to hand off."
 ---
-
-<p class="tag">AI Engineering</p> <p class="tag">Evaluation</p> <p class="tag">Insurance</p>
-
-# I built an insurance agent that refuses to guess
 
 <p class="lead">"Am I covered?" is a question whose wrong answer has real consequences. I built an
 AI agent that answers it from the policyholder's own policy, citing the clause, and that would
 rather stay silent than invent coverage.</p>
 
-## The problem, in one sentence
+## Project overview
+
+### The problem, in one sentence
 
 A generative model can produce a **plausible but wrong** answer. For a coverage question that is
 unacceptable: a confident wrong answer is worse than no answer.
 
+### Streamlit example
+
+![The app: a covered answer citing the clause, and an escalation when the claim exceeds the cap](/policyholder-qa/proof/streamlit.png)
+
+## System architecture
+
+The model selects a peril from those in the policy. Local records stand in for a policy administration system. Langfuse can receive traces when configured.
+
+[Design document](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/docs/architecture.md) · [Original diagram](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/docs/architecture.png)
+
+<div id="architecture-explorer"></div>
+
+### Interfaces and dependencies
+
+| Interface | Adapter | Related example |
+|---|---|---|
+| `LlmPort` | `LiteLLMReason` | `ScriptedLlm` |
+| `PolicyPort` | `FixturePolicyPort` | `get_coverage` |
+| `TracePort` | `LangfuseTrace` | `NullTrace` |
+
+[Follow the workflow](#arch-workflow) · [View the sequence](#arch-sequence)
+
+## Architecture decisions
+
+<div id="decisions"></div>
+
+[Project references](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/docs/adr/README.md)
+
+<details><summary>LangGraph</summary>
+
+Two nodes make termination visible. A Python loop still tests the same rules offline.
+
+[Inspect code](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/src/policyholder_qa/infrastructure/graph.py)
+
+</details>
+
+<details><summary>Demo policies</summary>
+
+Examples are reproducible. Replacing local records requires validating the real provider’s data.
+
+[Inspect code](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/src/policyholder_qa/infrastructure/policy_fixtures.py)
+
+</details>
+
+<details><summary>Peril list</summary>
+
+A closed list avoids unknown labels. An out-of-list question can lead directly to handoff.
+
+[Inspect code](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/src/policyholder_qa/infrastructure/litellm_llm.py)
+
+</details>
+
+<details><summary>Clause</summary>
+
+An answer must match a result with a clause. Persuasive wording alone cannot pass.
+
+[Inspect code](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/src/policyholder_qa/application/guard.py)
+
+</details>
+
+<details><summary>Claim limit</summary>
+
+An over-limit claim needs partial settlement review. Handoff adds delay and avoids overpromising.
+
+[Inspect code](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/src/policyholder_qa/application/guard.py)
+
+</details>
+
+<details><summary>Budget</summary>
+
+Bounding turns protects the budget but may stop a lookup early.
+
+[Inspect code](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/src/policyholder_qa/infrastructure/graph.py)
+
+</details>
+
+<details><summary>Abstention</summary>
+
+The false-answer threshold favors caution. Handoff rates show how much work remains.
+
+[Inspect code](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/src/policyholder_qa/domain/grounding.py)
+
+</details>
+
 ## The principle: the answer does not come from the model
 
-<div class="card">
+<div class="card" data-label="Key insight">
 
 **The covered / not-covered verdict is a deterministic lookup** in the policy record, not the
 model's opinion. The model only picks **which peril to look up** and **explains** the result by
@@ -31,9 +113,9 @@ result, the agent cannot "hallucinate" coverage.
 This matches reality: an insurer reads coverage from a **Policy Admin System** (a structured
 database), not by re-reading a PDF on every question.
 
-## "Agent" or workflow?
+### "Agent" or workflow?
 
-<div class="card">
+<div class="card" data-label="Key insight">
 
 I say "agent", but technically this is a (constrained) **workflow**, not an autonomous agent. The
 test: who decides the next step, the code or the model? The pattern is ReAct (reason, act, observe),
@@ -57,7 +139,18 @@ in the record, not in the model:
 So an unpaid premium, or a claim above the cap, **escalates to a human** even when the peril is
 covered. Each check runs on structured facts, never on the model's judgement.
 
-## The metric that matters: zero false answers
+## Measured results
+
+Offline tests script the actions. Online, model choices vary. An absent peril can allow either abstention or escalation under the scenario rubric.
+
+<figure class="chart"><b>Breakdown of 36 runs</b>
+<div>Answer<span><i style="width:50.0%"></i></span><strong>18</strong></div>
+<div>Defer¹<span><i style="width:50.0%"></i></span><strong>18</strong></div>
+<figcaption>¹ Abstention or escalation. The December 10, 2026 report records 4.9 seconds on average and 2,598 tokens per successful task. Results cover one model and twelve scenarios.</figcaption></figure>
+
+[See measurements](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/evals/RESULTS.md) · [Evaluation diagram](#arch-evaluation)
+
+### The metric that matters: zero false answers
 
 I do not measure "did it answer" first, but the **false-answer rate**: asserting coverage that
 should have been escalated, or making the wrong assertion. The threshold is **zero**, checked on
@@ -67,7 +160,7 @@ I then ran it **live** against the real model (12 scenarios, 3 repetitions):
 
 ![Online evaluation results: 0% false-answer rate, 100% verdict accuracy, 100% citation-correctness, 100% consistency](/policyholder-qa/proof/online-eval.png)
 
-## What evaluating it live taught me
+### What evaluating it live taught me
 
 A deterministic offline test does not see everything. Live, the agent behaved in a way my offline
 tests could not reveal: asked about a peril **not in the policy** (an earthquake on a home policy),
@@ -81,7 +174,13 @@ are both acceptable, and to document why.
 > The real value of an online evaluation: a design choice had a real behavioural effect that only
 > running it surfaced.
 
-## Safety, guardrails and oversight
+## Security and oversight
+
+Path to a positive answer. A clause is required. An inactive policy or a claim above the limit calls for human review.
+
+[Explore the controls](#arch-security)
+
+### Safety, guardrails and oversight
 
 Three layers, in code rather than in prompt promises:
 
@@ -97,7 +196,31 @@ Three layers, in code rather than in prompt promises:
   force, or over the cap. The result is a **cited explanation, not a coverage decision**, and the
   property "never assert wrongly" is **measured and held at zero** on every build.
 
-## How it is built
+## Observability
+
+When reviewing abstention, I check whether it preceded the first model call. An unknown policy stops immediately. A failed peril lookup happens later.
+
+[Implementation](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/src/policyholder_qa/infrastructure/graph.py)
+
+## Testing and continuous integration
+
+The online suite has its own workflow and needs LiteLLM credentials. The measured report is reproduced separately with evals.online_eval.
+
+[GitHub Actions](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/.github/workflows/ci.yml) · [Tests](https://github.com/KanmegneTabouguie/policyholder-qa/blob/main/tests/test_eval.py)
+
+<details><summary>Run the offline test</summary>
+
+<div data-file="tests/test_eval.py">
+
+```bash
+uv run pytest -q tests/test_eval.py
+```
+
+</div>
+
+</details>
+
+### How it is built
 
 - an explicit **ReAct** loop (reason → act → observe), with **LangGraph** for orchestration, but
   the coverage rule stays in a deterministic core testable **without** the framework;
@@ -106,8 +229,6 @@ Three layers, in code rather than in prompt promises:
   from the deterministic lookup;
 - an offline evaluation suite (the zero-false-answer gate) **plus** a nightly online suite against
   the real model.
-
-![The app: a covered answer citing the clause, and an escalation when the claim exceeds the cap](/policyholder-qa/proof/streamlit.png)
 
 ## What I take from it
 
